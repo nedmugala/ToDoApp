@@ -1,5 +1,25 @@
 const express = require('express')
 const cors = require('cors')
+require("node:dns/promises").setServers(["1.1.1.1", "8.8.8.8"])
+const mongoose = require('mongoose')
+
+if(process.argv.length < 3){
+    console.log('Enter Password')
+    process.exit
+}
+const password = process.argv[2]
+
+const url = `mongodb+srv://nedmugala_db_user:${password}@cluster0.psaucz5.mongodb.net/noteApp`
+mongoose.set('strictQuery', false)
+mongoose.connect(url, {family: 4})
+
+const noteSchema = new mongoose.Schema({
+    content : String,
+    important : Boolean
+})
+const Note = mongoose.model('Note', noteSchema)
+
+
 const app = express()
 app.use(cors())
 
@@ -58,7 +78,10 @@ app.get('/', (request, response)=> {
     response.send('<h1> Hello World! </h1> <a href="/api/notes">Go to Notes </a>')
 })
 app.get('/api/notes', (request, response)=>{
-    response.json(notes)
+    Note.find({}).then(notes=>{
+        response.json(notes)
+    })
+    
 })
 app.get('/api/notes/:id', (request, response)=>{
     const id = request.params.id
