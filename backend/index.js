@@ -14,7 +14,7 @@ app.use(express.static('dist'))
 
 const idGenerator=()=>{
     let maxId = notes.length > 0? Math.max(...notes.map(n=>Number(n.id))) : 0
-    return String(maxId+1)
+    return String(maxId+1) 
 }
 
 app.post('/api/notes', (request,response)=>{
@@ -40,7 +40,7 @@ app.post('/api/notes', (request,response)=>{
 })
 
 app.get('/', (request, response)=> {
-    response.send('<h1> Hello World! </h1> <a href="/api/notes">Go to Notes </a>')
+    response.send('<h1> Hello World! </h1> <a href="/api/notes">Go to Note list </a>')
 })
 app.get('/api/notes', (request, response)=>{
     Note.find({}).then(notes=>{
@@ -49,23 +49,29 @@ app.get('/api/notes', (request, response)=>{
     
 })
 app.get('/api/notes/:id', (request, response)=>{
+    const person ={content :"your note was not found"}
     const id = request.params.id
-    const note = notes.find((note)=> note.id === id)
-    if(note) {
-        response.json(note)
+   Note.findById(id).then(note=>{
+    if(note){
+        response.json(note)            
     }
     else{
         response.status(404).end()
     }
+   })
+   .catch(err=>{
+    console.log(err)
+    response.status(400).send({error :"malformed id"})
+   })
 })
-app.put('/api/notes/important/:id',(request, response)=>{
+/*app.put('/api/notes/important/:id',(request, response)=>{
     console.log(request.body)
     const id = request.params.id
     const note = notes.find(n=> n.id===id)
     note.important = request.body.important
     response.json(note)
 
-})
+}) */
 
 app.delete('/api/notes/:id', (request, response)=> {
     const id = request.params.id

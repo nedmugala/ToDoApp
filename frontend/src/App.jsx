@@ -24,7 +24,7 @@ function App(){
      
         const styles = important? importantStyles: normalStyles
 
-        const url = "http://localhost:3000/api/notes"
+        const url = "http://localhost:5000/api/notes"
         useEffect(()=>{
                 noteServices
                     .getAll()

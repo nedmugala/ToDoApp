@@ -23,7 +23,8 @@ function Note({note, toggleImportance, editNote,deleteNote}){
                 <b>
                     <div className="note">
                         <li style={{color:"orangered"}}>
-                            {note.content}
+                            <h3>{note.content}</h3>
+                          {note.important}
                         
                             
                         </li>
