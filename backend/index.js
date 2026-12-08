@@ -2,6 +2,7 @@ require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
 const Note = require('./model/note')
+const path =require('path')
 
 
 
@@ -9,7 +10,8 @@ const app = express()
 app.use(cors())
 
 app.use(express.json())
-app.use(express.static('dist'))
+//app.use(express.static('dist'))
+app.use(express.static(path.join(__dirname, '../frontend/dist')))
 
 
 const idGenerator=()=>{
