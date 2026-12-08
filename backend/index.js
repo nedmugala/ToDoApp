@@ -48,7 +48,7 @@ app.get('/api/notes', (request, response)=>{
     })
     
 })
-app.get('/api/notes/:id', (request, response)=>{
+app.get('/api/notes/:id', (request, response, next)=>{
     const person ={content :"your note was not found"}
     const id = request.params.id
    Note.findById(id).then(note=>{
@@ -59,10 +59,7 @@ app.get('/api/notes/:id', (request, response)=>{
         response.status(404).end()
     }
    })
-   .catch(err=>{
-    console.log(err)
-    response.status(400).send({error :"malformed id"})
-   })
+   .catch(err=>next(err))
 })
 /*app.put('/api/notes/important/:id',(request, response)=>{
     console.log(request.body)
@@ -78,7 +75,15 @@ app.delete('/api/notes/:id', (request, response)=> {
     notes = notes.filter((note)=> note.id !== id)
     response.status(204).end()
 })
+const handleError =(error, request, response, next)=>{
+    console.error(error.name)
+    if(error.name==='CastError'){
+        return response.status(400).send({error:"malformated id"})
+    }
+    next()
+}
 
+app.use(handleError);
 const PORT = process.env.PORT || 3000
 app.listen(PORT)
 console.log(`server running at port http://localhost:${PORT}`)
