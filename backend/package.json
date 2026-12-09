@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js Ndymgl1997",
     "dev": "nodemon index.js",
-    "test": "server"
+    "test": "server",
+    "lint": "eslint ."
   },
   "author": "Neddy Mugala",
   "license": "ISC",
@@ -17,5 +18,11 @@
     "express": "^5.2.1",
     "mongoose": "^9.13.2",
     "nodemon": "^3.1.14"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }

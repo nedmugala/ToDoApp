@@ -19,14 +19,9 @@ const idGenerator=()=>{
     return String(maxId+1) 
 }
 
-app.post('/api/notes', (request,response)=>{
+app.post('/api/notes', (request,response,next)=>{
     const body = request.body
-    if(!body.content){
-        return response.status(400).json({
-            error:'Content Missing'
-        })
-    }
-    
+   
     const note = new Note({
         content : body.content,
         important : body.important || false
@@ -36,7 +31,7 @@ app.post('/api/notes', (request,response)=>{
         console.log(savedNote)
         response.json(savedNote)
 
-    })
+    }).catch(err=>next(err))
    
     
 })
@@ -63,14 +58,26 @@ app.get('/api/notes/:id', (request, response, next)=>{
    })
    .catch(err=>next(err))
 })
-/*app.put('/api/notes/important/:id',(request, response)=>{
-    console.log(request.body)
-    const id = request.params.id
-    const note = notes.find(n=> n.id===id)
-    note.important = request.body.important
-    response.json(note)
+app.put('/api/notes/important/:id',(request, response,next)=>{
+   
+    const {content, important,id} = request.body
+   
+    
+    Note.findById(request.params.id)
+    .then(note=>{
+        console.log(note)
+        if(!note){
+            response.status(404).end()
+        }
+        console.log(note)
+        note.content = content
+        note.important = important
+        return note.save().then(returnedNote=>response.json(returnedNote))
+    })
+    .catch(err=> next(err))
+   
 
-}) */
+})
 
 app.delete('/api/notes/:id', (request, response,next)=> {
     const id = request.params.id
@@ -83,9 +90,12 @@ app.delete('/api/notes/:id', (request, response,next)=> {
 const handleError =(error, request, response, next)=>{
     console.error(error.name)
     if(error.name==='CastError'){
-        return response.status(400).send({error:"malformated id"})
+        return response.status(400).send({Error:"malformated id"})
     }
-    next()
+    else if(error.name==='ValidationError'){
+        return response.status(400).json({error: error.message})
+    }
+    next(error)
 }
 
 app.use(handleError);
